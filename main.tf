@@ -5,6 +5,7 @@ locals {
   }
 }
 
+# VPC
 resource "aws_vpc" "this" {
   cidr_block = var.vpc_cidr
   enable_dns_hostnames = true 
@@ -14,9 +15,57 @@ resource "aws_vpc" "this" {
   }) 
 }
 
+# IGW
 resource "aws_internet_gateway" "this" {
   vpc_id = aws_vpc.this.id 
   tags = merge(local.common_tags, {
     Name = "${var.name_prefix}-igw"
   })
 }
+
+# Public (Web) Subnets 
+resource "aws_subnet" "public" {
+  for_each = {
+    for idx, cidr in var.public_subnet_cidrs : idx => {cidr = cidr, az = var.azs[idx]}
+  }
+  vpc_id = aws_vpc.this.id 
+  cidr_block = each.value.cidr 
+  availability_zone = each.value.az 
+  map_public_ip_on_launch = true 
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-public-${each.value.az}"
+    Tier = "web"
+  })
+}
+
+#Private (App) Subnets
+resource "aws_subnet" "private" {
+    for_each = {
+      for idx, cidr in var.app_subnet_cidrs : idx => {cidr = cidr, az = var.azs[idx]}
+    }
+    vpc_id = aws_vpc.this.id 
+    cidr_block = each.value.cidr 
+    availability_zone = each.value.az 
+    map_customer_owned_ip_on_launch = false 
+    tags = merge(local.common_tags, {
+        Name = "${var.name_prefix}-app-${each.value.az}"
+        Tier = "app"
+    })
+}
+
+# Private (DB) Subnets
+resource "aws_subnet" "db" {
+  for_each = {
+    for idx, cidr in var.db_subnet_cidrs : idx => {cidr = cidr, az = var.azs[idx]} 
+  }
+  vpc_id = aws_vpc.this.id 
+  cidr_block = each.value.cidr 
+  availability_zone = each.value.az 
+  map_customer_owned_ip_on_launch = false 
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-db-${each.value.az}"
+    Tier = "db"
+  })
+}
+
+
