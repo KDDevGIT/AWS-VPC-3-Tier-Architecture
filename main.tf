@@ -88,4 +88,27 @@ resource "aws_nat_gateway" "this" {
   })
 }
 
+# Public Route Table
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.this.id 
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-nat-${count.index}"
+  })
+}
+
+# Public Route
+resource "aws_route" "public_inet" {
+  route_table_id = aws_route_table.public.id 
+  destination_cidr_block = "0.0.0.0/0"
+  gateway_id = aws_internet_gateway.this.id 
+}
+
+# Public Route Association
+resource "aws_route_table_association" "public" {
+  for_each = aws_subnet.public
+  subnet_id = each.value.id 
+  route_table_id = aws_route_table.public.id 
+}
+
+
 
