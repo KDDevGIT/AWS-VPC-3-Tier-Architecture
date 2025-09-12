@@ -110,5 +110,29 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id 
 }
 
+# App Tier Route Tables to NAT
+resource "aws_route_table" "app" {
+  for_each = aws_subnet.app 
+  vpc_id = aws_vpc.this.id 
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-rtb-app-${each.value.availability_zone}"
+  })
+}
+
+# Route for App Tier
+# Needs fixing
+resource "aws_route" "app_default" {
+  for_each = aws_route_table.app
+  route_table_id = each.value.id 
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id = var.enable_nat_ha ? aws_nat_gateway.this[tonumber(regex("(.*)([0-9])$", each.valutags.Name)[2])].id : aws_nat_gateway.this[0].id
+}
+
+# Route Table Association for App Tier
+resource "aws_route_table_association" "app" {
+  for_each = aws_subnet.app 
+  subnet_id = each.value.id 
+  route_table_id = aws_route_table.app[each.key].id 
+}
 
 
