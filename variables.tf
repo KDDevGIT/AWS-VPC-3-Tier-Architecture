@@ -16,3 +16,24 @@ variable "region" {
   default = "us-west-1"
 }
 
+variable "azs" {
+  description = "List of Availability Zones"
+  type = list(string)
+  default = [ "us-west-1a","us-west-1b" ]
+}
+
+variable "vpc_cidr" {
+  description = "VPC CIDR Block"
+  type = string
+  default = "10.0.0.0/16"
+}
+
+variable "public_subnet_cidrs" {
+  description = "CIDRs for Public (Web) Subnets"
+  type = list(string)
+  default = [ "10.0.0.0/24","10.0.1.0/24" ]
+}
+
+
+
+
