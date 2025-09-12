@@ -34,6 +34,19 @@ variable "public_subnet_cidrs" {
   default = [ "10.0.0.0/24","10.0.1.0/24" ]
 }
 
+variable "app_subnet_cidrs" {
+  description = "CIDRs for Private (App) Subnets"
+  type = list(string)
+  default = [ "10.0.10.0/24","10.0.11.0/24" ]
+}
+
+variable "db_subnet_cidrs" {
+  description = "CIDRs for Private (DB) Subnets"
+  type = list(string)
+  default = [ "10.0.20.0/24","10.0.21.0/24" ]
+}
+
+
 
 
 
