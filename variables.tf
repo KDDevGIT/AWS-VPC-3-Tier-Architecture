@@ -46,7 +46,11 @@ variable "db_subnet_cidrs" {
   default = [ "10.0.20.0/24","10.0.21.0/24" ]
 }
 
-
+variable "enable_nat_ha" {
+  description = "Create one NAT per AZ, If enabled"
+  type = bool
+  default = false
+}
 
 
 
