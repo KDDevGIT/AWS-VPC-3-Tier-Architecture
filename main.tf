@@ -208,3 +208,25 @@ resource "aws_security_group" "app_sg" {
   })
 }
 
+# Database Security Group
+resource "aws_security_group" "db_sg" {
+  name = "${var.name_prefix}-db-sg"
+  description = "Allow DB From App Tier"
+  vpc_id = aws_vpc.this.id 
+  ingress {
+    description = "PostgreSQL"
+    from_port = 5432
+    to_port = 5432
+    protocol = "tcp"
+    security_groups = [aws_security_group.app_sg.id]
+  }
+  egress {
+    from_port = 0
+    to_port = 0
+    protocol = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-db-sg"
+  })
+}
