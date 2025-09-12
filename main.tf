@@ -78,5 +78,14 @@ resource "aws_eip" "nat" {
   })
 }
 
+# NAT Gateway
+resource "aws_nat_gateway" "this" {
+  count = var.enable_nat_ha ? length(var.azs) : 1
+  allocation_id = aws_eip.nat[count.index].id 
+  subnet_id = values(aws_subnet.public)[var.enable_nat_ha ? tostring(count.index) : "0"].id 
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-nat-${count.index}"
+  })
+}
 
 
