@@ -38,3 +38,15 @@ terraform apply tfplan
 ```bash
 terraform destroy -auto-approve
 ```
+
+## Sample terraform.tfvars
+```bash
+project = "3-Tier-VPC"
+region = "us-west-1"
+azs = ["us-west-1a", "us-west-1b"]
+vpc_cidr = "10.0.0.0/16"
+public_subnet_cidrs = ["10.0.0.0/24", "10.0.1.0/24"]
+app_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
+db_subnet_cidrs = ["10.0.20.0/24", "10.0.21.0/24"]
+name_prefix = "3ta"
+```
