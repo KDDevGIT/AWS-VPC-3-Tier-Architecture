@@ -157,4 +157,31 @@ subnet_id = each.value.id
 route_table_id = aws_route_table.db[each.key].id
 }
 
+# Web Security Group
+resource "aws_security_group" "web_sg" {
+  name = "${var.name_prefix}-web-sg"
+  description = "Allow inbound Port 80/443 from Internet"
+  vpc_id = aws_vpc.this.id
+  ingress {
+    from_port = 80
+    to_port = 80
+    protocol = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port = 443
+    to_port = 443
+    protocol = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port = 0
+    to_port = 0
+    protocol = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-web-sg"
+  })
+}
 
