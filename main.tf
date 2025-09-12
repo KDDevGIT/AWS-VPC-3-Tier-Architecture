@@ -68,4 +68,15 @@ resource "aws_subnet" "db" {
   })
 }
 
+# Elastic IP to NAT (One -> Many)
+resource "aws_eip" "nat" {
+  count = var.enable_nat_ha ? length(var.azs) : 1
+  domain = "vpc"
+  depends_on = [ aws_internet_gateway.this ]
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-nat-eip-${count.index}"
+  })
+}
+
+
 
