@@ -185,3 +185,26 @@ resource "aws_security_group" "web_sg" {
   })
 }
 
+# App Security Group
+resource "aws_security_group" "app_sg" {
+  name = "${var.name_prefix}-app-sg"
+  description = "Allow App from Web Tier"
+  vpc_id = aws_vpc.this.id 
+  ingress {
+    description = "App Traffic"
+    from_port = 8080
+    to_port = 8080
+    protocol = "tcp"
+    security_groups = [aws_security_group.web_sg.id]
+  }
+  egress {
+    from_port = 0
+    to_port = 0
+    protocol = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  tags = merge(local.common_tags, {
+    Name = "${var.name_prefix}-app-sg"
+  })
+}
+
